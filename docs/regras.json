@@ -58,6 +58,16 @@
       "max": 50
     },
     {
+      "chave": "fora_do_normal",
+      "nome": "Ignorar preços muito diferentes do resto",
+      "descricao": "Antes de calcular o preço normal, o bot põe de lado os anúncios que custam muito mais ou muito menos do que os outros (por exemplo, um buggy de 26 500 € no meio de moto4 de 4 000 €). Ex.: 3 = ignora o que custar mais do triplo ou menos de um terço do preço normal. Só se aplica com pelo menos 5 anúncios. 0 = não ignora nada. Na página, em cada procura, pode ver que anúncios ficaram de fora.",
+      "proposta": 3,
+      "tipo": "numero",
+      "unidade": "× o preço normal",
+      "min": 0,
+      "max": 10
+    },
+    {
       "chave": "limite_burla",
       "nome": "Preço bom demais (possível burla)",
       "descricao": "Se o preço estiver abaixo desta percentagem do preço normal, o anúncio é ignorado por ser suspeito. Ex.: 50 = menos de metade do preço normal. Não se aplica aos anúncios com problemas, que são naturalmente mais baratos.",

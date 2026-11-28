@@ -56,7 +56,7 @@ def processar(config, regras, dados, estado, loc, anuncios_por_procura: dict, ag
     procuras = [p for p in config.get("procuras") or [] if p.get("ativa") is not False and p.get("pesquisa")]
     chaves_ativas = {A.chave_procura(p) for p in procuras}
     anuncios = dados.setdefault("anuncios", {})
-    mercado_out = {}
+    mercado_out, amostras_out = {}, {}
     amostras_todas = estado.setdefault("amostras", {})
     alertados = estado.setdefault("alertados", {})
     boas, rever = [], []
@@ -79,13 +79,17 @@ def processar(config, regras, dados, estado, loc, anuncios_por_procura: dict, ag
             anterior = amostras.get(a["id"]) or {}
             amostras[a["id"]] = {"v": round(valor, 2), "g": info["grupo"], "t": agora, "u": unidade,
                                  "p": bool(info["problemas"]), "preco": a["preco"],
-                                 "max": max(a["preco"], anterior.get("max") or 0)}
+                                 "max": max(a["preco"], anterior.get("max") or 0),
+                                 "titulo": (a.get("titulo") or "")[:120], "fonte": a.get("fonte"),
+                                 "url": a.get("url")}
             if na_zona and (not p.get("preco_max") or a["preco"] <= p["preco_max"]):
                 candidatos.append((a, info, valor, local, km))
 
         A.podar_amostras(amostras, agora)
-        conj = A.conjuntos_mercado(amostras, unidade)
-        mercado_out[p.get("nome") or "Sem nome"] = A.resumo_mercado(conj, unidade)
+        conj, fora = A.limpar_fora_do_normal(A.conjuntos_mercado(amostras, unidade), geral.get("fora_do_normal"))
+        nome = p.get("nome") or "Sem nome"
+        mercado_out[nome] = A.resumo_mercado(conj, unidade, fora)
+        amostras_out[nome] = lista_amostras(amostras, unidade, fora)
 
         for a, info, valor, local, km in candidatos:
             mediana, n = A.referencia(conj, info["grupo"], a["id"], geral["minimo_amostras"])
@@ -129,8 +133,22 @@ def processar(config, regras, dados, estado, loc, anuncios_por_procura: dict, ag
             del alertados[i]
 
     dados["mercado"] = mercado_out
+    dados["amostras_mercado"] = amostras_out
     dados["atualizado"] = agora
     return boas, rever
+
+
+def lista_amostras(amostras: dict, unidade: str, fora: dict) -> list:
+    """Os anúncios que o bot usa para o preço normal, para a página mostrar de onde vem o número."""
+    fora_ids = set().union(*fora.values()) if fora else set()
+    lista = []
+    for i, s in amostras.items():
+        if s.get("u") != unidade:
+            continue
+        motivo = "com problemas" if s.get("p") else "fora do normal" if i in fora_ids else None
+        lista.append({"titulo": s.get("titulo"), "preco": s.get("preco"), "valor": s["v"], "grupo": s.get("g"),
+                      "fonte": s.get("fonte"), "url": s.get("url"), "t": s["t"], "nao_conta": motivo})
+    return sorted(lista, key=lambda x: x["valor"])
 
 
 CONTAGEM = {}  # anúncios recebidos por procura na última execução (para o resumo do Telegram)

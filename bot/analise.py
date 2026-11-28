@@ -81,8 +81,37 @@ def conjuntos_mercado(amostras: dict, unidade: str):
     return c
 
 
-def resumo_mercado(conj: dict, unidade: str) -> dict:
-    return {g: {"mediana": round(median(v.values()), 2), "amostras": len(v), "unidade": unidade}
+MINIMO_PARA_LIMPAR = 5  # com menos anúncios do que isto não se deita nada fora
+
+
+def limpar_fora_do_normal(conj: dict, fator):
+    """Tira de cada conjunto os valores muito longe da mediana (acima de fator× ou abaixo de 1/fator).
+
+    Devolve (conjuntos limpos, {grupo: ids deitados fora}). Fator 0 ou vazio = não limpa.
+    """
+    fator = float(fator or 0)
+    if fator <= 1:
+        return conj, {}
+    limpo, fora = {}, {}
+    for g, v in conj.items():
+        if len(v) < MINIMO_PARA_LIMPAR:
+            limpo[g] = v
+            continue
+        m = median(v.values())
+        bons = {i: x for i, x in v.items() if m / fator <= x <= m * fator}
+        if len(bons) < MINIMO_PARA_LIMPAR:  # se sobrasse pouco, mais vale não mexer
+            limpo[g] = v
+            continue
+        limpo[g] = bons
+        if len(bons) < len(v):
+            fora[g] = set(v) - set(bons)
+    return limpo, fora
+
+
+def resumo_mercado(conj: dict, unidade: str, fora: dict = None) -> dict:
+    fora = fora or {}
+    return {g: {"mediana": round(median(v.values()), 2), "amostras": len(v), "unidade": unidade,
+                "fora": len(fora.get(g) or ())}
             for g, v in conj.items() if v}
 
 

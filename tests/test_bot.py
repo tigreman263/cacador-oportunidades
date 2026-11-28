@@ -102,6 +102,30 @@ class Fluxo(unittest.TestCase):
         dados, *_ = self.correr([], dados, estado, 1_800_001_800)
         self.assertEqual(dados["anuncios"], {})
 
+    def test_preco_fora_do_normal_nao_conta(self):
+        # Os 12 valores reais da Moto4: o 26 500 € é posto de lado e a mediana desce.
+        precos = [3300, 3500, 3900, 3990, 4000, 4750, 5390, 5950, 6750, 6950, 7550, 26500]
+        lista = [anuncio(i, f"Suzuki quad {i}", v) for i, v in enumerate(precos)]
+        dados, *_ = self.correr(lista)
+        todos = dados["mercado"]["Quad"]["todos"]
+        self.assertEqual((todos["mediana"], todos["amostras"], todos["fora"]), (4750, 11, 1))
+        amostras = dados["amostras_mercado"]["Quad"]
+        self.assertEqual(len(amostras), 12)
+        self.assertEqual(amostras[-1]["titulo"], "Suzuki quad 11")
+        self.assertEqual(amostras[-1]["nao_conta"], "fora do normal")
+        self.assertIsNone(amostras[0]["nao_conta"])
+
+        # Com a regra desligada (0), volta a contar tudo.
+        self.config["geral"] = {"fora_do_normal": 0}
+        dados, *_ = self.correr(lista)
+        self.assertEqual(dados["mercado"]["Quad"]["todos"]["mediana"], 5070)
+
+    def test_poucos_anuncios_nao_limpa(self):
+        conj = {"todos": {"a": 100, "b": 110, "c": 120, "d": 5000}}
+        limpo, fora = A.limpar_fora_do_normal(conj, 3)
+        self.assertEqual(len(limpo["todos"]), 4)
+        self.assertEqual(fora, {})
+
     def test_mensagem(self):
         a = {"tipo": "mota", "procura": "Quad", "titulo": "Suzuki <LT-F> & guincho", "preco": 2450, "desconto": 0.216,
              "mediana": 3125, "unidade": "€", "preco_antes": None, "problemas": [], "sinais": ["urgente"],

@@ -82,6 +82,15 @@ details.procura>summary .resumo{display:block;font-size:13px;color:var(--ink-3);
 
 .mercado-proc{background:var(--campo);border-radius:10px;padding:10px 12px;margin:0 0 6px}
 .mercado-proc .grupo{padding:6px 0}
+details.amostras{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+details.amostras>summary{cursor:pointer;font-size:14px;color:var(--ink-2)}
+.amostra{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.amostra:last-child{border-bottom:none}
+.amostra a{color:inherit;overflow-wrap:anywhere}
+.amostra small{display:block;font-size:12px;color:var(--ink-3)}
+.amostra .val{text-align:right;white-space:nowrap}
+.amostra.fora{opacity:.55}
+.amostra.fora .val b{text-decoration:line-through}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 10px}
 .seg button{flex:1;border:none;border-radius:0;min-height:44px;font-size:14px;padding:6px 4px;color:var(--ink-2)}
 .seg button+button{border-left:1px solid var(--line)}
@@ -315,8 +324,28 @@ function vistaMercado(){
   if (!nomes.length) return `<div class="vazio"><strong>A aprender o mercado</strong>Depois das primeiras verificações aparece aqui o preço normal de cada procura.</div>`;
   return `<p class="intro">Preço normal (mediana) calculado pelo bot com os anúncios que viu nos últimos 120 dias. É a referência usada para decidir o que é boa compra.</p>` +
     nomes.map(n => `<section class="mercado"><h3>${esc(n)}</h3>${
-      Object.entries(m[n]).map(([g, v]) => `<div class="grupo"><span>${g === "todos" ? "Todas as versões" : esc(g)}</span><span class="val"><b>${valorFmt(v.mediana, v.unidade)}</b><small>${v.amostras} anúncios</small></span></div>`).join("")
-    }</section>`).join("");
+      Object.entries(m[n]).filter(([g]) => !g.startsWith("_")).map(([g, v]) => linhaMercado(g, v)).join("")
+    }${amostrasDe(n)}</section>`).join("");
+}
+
+function linhaMercado(g, v){
+  const fora = v.fora ? ` · ${v.fora} ignorado${v.fora > 1 ? "s" : ""}` : "";
+  return `<div class="grupo"><span>${g === "todos" ? "Todas as versões" : esc(g)}</span><span class="val"><b>${valorFmt(v.mediana, v.unidade)}</b><small>${v.amostras} anúncios${fora}</small></span></div>`;
+}
+
+function amostrasDe(nome){
+  const lista = (E.dados.amostras_mercado || {})[nome] || [];
+  if (!lista.length) return "";
+  const contam = lista.filter(a => !a.nao_conta).length;
+  const unidade = (Object.values((E.dados.mercado || {})[nome] || {})[0] || {}).unidade || "€";
+  const linha = a => {
+    const titulo = a.titulo ? esc(a.titulo) : "<i>(título ainda não guardado)</i>";
+    const link = a.url ? `<a href="${esc(urlSegura(a.url))}" target="_blank" rel="noopener">${titulo}</a>` : titulo;
+    const extra = [a.grupo ? `grupo ${esc(a.grupo)}` : "", esc(a.fonte || ""), a.t ? "visto " + haQuanto(a.t) : ""].filter(Boolean).join(" · ");
+    const preco = unidade === "€/m²" ? `<small>${euros(a.preco)}</small>` : "";
+    return `<div class="amostra${a.nao_conta ? " fora" : ""}"><span>${link}<small>${extra}</small></span><span class="val"><b>${valorFmt(a.valor, unidade)}</b>${preco}${a.nao_conta ? `<small>não conta: ${esc(a.nao_conta)}</small>` : ""}</span></div>`;
+  };
+  return `<details class="amostras"><summary>Ver os ${contam} anúncios que contam para o preço normal${lista.length > contam ? ` (e ${lista.length - contam} que não contam)` : ""}</summary>${lista.map(linha).join("")}</details>`;
 }
 
 /* ---------- regras (configurações) ---------- */
@@ -407,9 +436,8 @@ function mercadoDe(nome){
   if (!m || !Object.keys(m).length)
     return `<div class="mercado-proc"><span class="desc">Preço normal: ainda a aprender (precisa de ver alguns anúncios).</span></div>`;
   return `<div class="mercado-proc"><h3>Preço normal agora</h3>${
-    Object.entries(m).filter(([g]) => !g.startsWith("_")).map(([g, v]) =>
-      `<div class="grupo"><span>${g === "todos" ? "Todas as versões" : esc(g)}</span><span class="val"><b>${valorFmt(v.mediana, v.unidade)}</b><small>${v.amostras} anúncios</small></span></div>`).join("")
-  }</div>`;
+    Object.entries(m).filter(([g]) => !g.startsWith("_")).map(([g, v]) => linhaMercado(g, v)).join("")
+  }${amostrasDe(nome)}</div>`;
 }
 
 function vistaProcuras(){
