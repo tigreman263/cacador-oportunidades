@@ -106,6 +106,7 @@ class Fluxo(unittest.TestCase):
         # Os 12 valores reais da Moto4: o 26 500 € é posto de lado e a mediana desce.
         precos = [3300, 3500, 3900, 3990, 4000, 4750, 5390, 5950, 6750, 6950, 7550, 26500]
         lista = [anuncio(i, f"Suzuki quad {i}", v) for i, v in enumerate(precos)]
+        self.config["geral"] = {"folga_preco_max": 0}  # sem teto, para testar só esta regra
         dados, *_ = self.correr(lista)
         todos = dados["mercado"]["Quad"]["todos"]
         self.assertEqual((todos["mediana"], todos["amostras"], todos["fora"]), (4750, 11, 1))
@@ -116,9 +117,28 @@ class Fluxo(unittest.TestCase):
         self.assertIsNone(amostras[0]["nao_conta"])
 
         # Com a regra desligada (0), volta a contar tudo.
-        self.config["geral"] = {"fora_do_normal": 0}
+        self.config["geral"] = {"fora_do_normal": 0, "folga_preco_max": 0}
         dados, *_ = self.correr(lista)
         self.assertEqual(dados["mercado"]["Quad"]["todos"]["mediana"], 5070)
+
+    def test_preco_normal_so_com_anuncios_da_procura(self):
+        # Zona: raio de 10 km à volta de Penela. Preço máximo 6 000 € × folga 1,5 = até 9 000 €.
+        self.p["zona"] = {"modo": "raio", "km": 10, "centro": {"lat": 39.801, "lon": -8.1}}
+        perto = [anuncio(i, f"Suzuki quad {i}", 3000 + i * 100) for i in range(6)]
+        longe = [anuncio(f"l{i}", f"Suzuki quad longe {i}", 8000, cidade="Alvaiázere") for i in range(6)]
+        caros = [anuncio(f"c{i}", f"Suzuki quad caro {i}", 9500) for i in range(6)]
+        dados, estado, *_ = self.correr(perto + longe + caros)
+        todos = dados["mercado"]["Quad"]["todos"]
+        self.assertEqual((todos["amostras"], todos["mediana"]), (6, 3250))
+        self.assertEqual(len(dados["amostras_mercado"]["Quad"]), 6)
+
+        # Mudar a zona para o país todo: os de longe passam a contar (os caros continuam fora).
+        self.p["zona"] = {"modo": "pais"}
+        dados, *_ = self.correr(perto + longe + caros, dados, estado)
+        self.assertEqual(dados["mercado"]["Quad"]["todos"]["amostras"], 12)
+
+        # Amostras antigas sem zona guardada não contam.
+        self.assertEqual(A.amostras_da_procura({"x": {"preco": 100}}, "abc", None, 0), {})
 
     def test_poucos_anuncios_nao_limpa(self):
         conj = {"todos": {"a": 100, "b": 110, "c": 120, "d": 5000}}

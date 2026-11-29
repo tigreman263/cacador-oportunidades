@@ -358,7 +358,7 @@ function campo(r, valor, caminho, rotuloProposta){
   const proposta = propostaDe(caminho);
   let entrada = "";
   if (r.tipo === "numero"){
-    entrada = `<div class="campo-unidade"><input type="number" inputmode="decimal" id="${id}" data-caminho="${caminho}" value="${valor ?? ""}" ${r.min!=null?`min="${r.min}"`:""} ${r.max!=null?`max="${r.max}"`:""} placeholder="vazio"><span>${esc(r.unidade||"")}</span></div>`;
+    entrada = `<div class="campo-unidade"><input type="number" inputmode="decimal" step="any" id="${id}" data-caminho="${caminho}" value="${valor ?? ""}" ${r.min!=null?`min="${r.min}"`:""} ${r.max!=null?`max="${r.max}"`:""} placeholder="vazio"><span>${esc(r.unidade||"")}</span></div>`;
   } else if (r.tipo === "sim_nao"){
     entrada = `<label class="interruptor"><input type="checkbox" id="${id}" data-caminho="${caminho}" ${valor ? "checked" : ""}> ${valor ? "Ligado" : "Desligado"}</label>`;
   } else if (r.tipo === "escolha"){

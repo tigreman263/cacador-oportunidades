@@ -58,6 +58,16 @@
       "max": 50
     },
     {
+      "chave": "folga_preco_max",
+      "nome": "Folga no preço máximo para o preço normal",
+      "descricao": "Para calcular o preço normal só contam anúncios que a procura podia mostrar: da zona escolhida e até ao preço máximo vezes este número. A folga serve para não perder pechinchas de coisas que normalmente custam mais do que o seu orçamento. Ex.: 1,5 com preço máximo de 4 000 € = contam anúncios até 6 000 €. 0 = sem limite de preço.",
+      "proposta": 1.5,
+      "tipo": "numero",
+      "unidade": "× o preço máximo",
+      "min": 0,
+      "max": 5
+    },
+    {
       "chave": "fora_do_normal",
       "nome": "Ignorar preços muito diferentes do resto",
       "descricao": "Antes de calcular o preço normal, o bot põe de lado os anúncios que custam muito mais ou muito menos do que os outros (por exemplo, um buggy de 26 500 € no meio de moto4 de 4 000 €). Ex.: 3 = ignora o que custar mais do triplo ou menos de um terço do preço normal. Só se aplica com pelo menos 5 anúncios. 0 = não ignora nada. Na página, em cada procura, pode ver que anúncios ficaram de fora.",

@@ -65,6 +65,7 @@ def processar(config, regras, dados, estado, loc, anuncios_por_procura: dict, ag
         chave, unidade = A.chave_procura(p), A.unidade_de(p)
         amostras = amostras_todas.setdefault(chave, {})
         zona = p.get("zona") or {"modo": "pais"}
+        zk = A.chave_zona(zona)
         candidatos = []
         for a in anuncios_por_procura.get(chave, []):
             info = A.avaliar_texto(a, p, sinais)
@@ -73,23 +74,24 @@ def processar(config, regras, dados, estado, loc, anuncios_por_procura: dict, ag
                 continue
             local = loc.resolver(a.get("cidade"), a.get("distrito"), a.get("lat"), a.get("lon")) if loc else None
             na_zona, km = dentro_da_zona(zona, local)
-            # Imóveis: o preço/m² muda muito de região, por isso o mercado é só o da zona escolhida.
-            if unidade == "€/m²" and not na_zona:
-                continue
             anterior = amostras.get(a["id"]) or {}
             amostras[a["id"]] = {"v": round(valor, 2), "g": info["grupo"], "t": agora, "u": unidade,
                                  "p": bool(info["problemas"]), "preco": a["preco"],
                                  "max": max(a["preco"], anterior.get("max") or 0),
+                                 "z": zk if na_zona else None,
                                  "titulo": (a.get("titulo") or "")[:120], "fonte": a.get("fonte"),
                                  "url": a.get("url")}
             if na_zona and (not p.get("preco_max") or a["preco"] <= p["preco_max"]):
                 candidatos.append((a, info, valor, local, km))
 
         A.podar_amostras(amostras, agora)
-        conj, fora = A.limpar_fora_do_normal(A.conjuntos_mercado(amostras, unidade), geral.get("fora_do_normal"))
+        # Para o preço normal só contam anúncios que a procura podia mostrar: da zona escolhida
+        # e até ao preço máximo (com folga, para não perder pechinchas de coisas que valem mais).
+        validas = A.amostras_da_procura(amostras, zk, p.get("preco_max"), geral.get("folga_preco_max"))
+        conj, fora = A.limpar_fora_do_normal(A.conjuntos_mercado(validas, unidade), geral.get("fora_do_normal"))
         nome = p.get("nome") or "Sem nome"
         mercado_out[nome] = A.resumo_mercado(conj, unidade, fora)
-        amostras_out[nome] = lista_amostras(amostras, unidade, fora)
+        amostras_out[nome] = lista_amostras(validas, unidade, fora)
 
         for a, info, valor, local, km in candidatos:
             mediana, n = A.referencia(conj, info["grupo"], a["id"], geral["minimo_amostras"])

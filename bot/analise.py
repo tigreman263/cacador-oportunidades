@@ -1,4 +1,6 @@
 """Decisão: o anúncio interessa? Qual é o preço normal? É boa compra, a rever ou nada?"""
+import hashlib
+import json
 from collections import defaultdict
 from statistics import median
 
@@ -67,6 +69,21 @@ def podar_amostras(amostras: dict, agora: float):
     for k in list(amostras):
         if agora - amostras[k]["t"] > DIAS_MERCADO * DIA:
             del amostras[k]
+
+
+def chave_zona(zona: dict) -> str:
+    """Resumo curto da zona; se o utilizador mudar a zona, as amostras antigas deixam de contar."""
+    return hashlib.md5(json.dumps(zona, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:10]
+
+
+def amostras_da_procura(amostras: dict, zk: str, preco_max, folga) -> dict:
+    """Só as amostras que a procura podia mostrar: da zona atual e até preço máximo × folga.
+
+    Folga 0 ou vazia = sem limite de preço. Amostras antigas sem zona guardada não contam.
+    """
+    teto = float(preco_max) * float(folga) if preco_max and folga and float(folga) > 0 else None
+    return {i: s for i, s in amostras.items()
+            if s.get("z") == zk and (teto is None or (s.get("preco") or 0) <= teto)}
 
 
 def conjuntos_mercado(amostras: dict, unidade: str):
