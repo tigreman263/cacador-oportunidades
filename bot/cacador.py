@@ -56,6 +56,13 @@ def processar(config, regras, dados, estado, loc, anuncios_por_procura: dict, ag
     procuras = [p for p in config.get("procuras") or [] if p.get("ativa") is not False and p.get("pesquisa")]
     chaves_ativas = {A.chave_procura(p) for p in procuras}
     anuncios = dados.setdefault("anuncios", {})
+    # Botão "Limpar a lista" da página: apaga as descobertas antigas (uma vez por pedido).
+    # Não mexe nos alertas já enviados, por isso o Telegram não repete os mesmos anúncios.
+    pedido = config.get("limpar_descobertas") or 0
+    if pedido > (dados.get("limpo_em") or 0):
+        for i in [i for i, r in anuncios.items() if (r.get("ultimo") or 0) <= pedido]:
+            del anuncios[i]
+        dados["limpo_em"] = pedido
     mercado_out, amostras_out = {}, {}
     amostras_todas = estado.setdefault("amostras", {})
     alertados = estado.setdefault("alertados", {})

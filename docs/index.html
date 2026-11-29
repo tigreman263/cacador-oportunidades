@@ -276,8 +276,27 @@ function marcarAlterado(){
 }
 
 /* ---------- listagens ---------- */
+/* Depois de "Limpar a lista", esconde logo o que já lá estava; o bot volta a pôr o que ainda encontrar. */
+function visiveis(){
+  const limpo = (E.config && E.config.limpar_descobertas) || 0;
+  return Object.entries(E.dados.anuncios || {}).filter(([, a]) => (a.ultimo || 0) > limpo);
+}
+
+async function limparLista(){
+  if (JSON.stringify(E.config) !== E.original){ toast("Guarda ou descarta primeiro as alterações que tens por gravar."); return; }
+  if (!confirm("Limpar as listas Boas e A rever?\n\nSe o bot voltar a encontrar os mesmos anúncios, eles voltam a aparecer.")) return;
+  E.config.limpar_descobertas = Math.floor(Date.now() / 1000);
+  await guardarConfig();
+  if (JSON.stringify(E.config) !== E.original){  // não gravou: desfaz
+    E.config = JSON.parse(E.original); marcarAlterado(); return;
+  }
+  toast("Listas limpas. O que o bot voltar a encontrar aparece na próxima verificação.");
+  desenhar();
+}
+document.addEventListener("click", ev => { if (ev.target.closest && ev.target.closest("#limpar-lista")) limparLista(); });
+
 function lista(categoria){
-  return Object.entries(E.dados.anuncios || {})
+  return visiveis()
     .map(([id, a]) => ({id, ...a}))
     .filter(a => a.categoria === categoria && (E.filtro === "todas" || a.procura === E.filtro))
     .sort((x, y) => y.desconto - x.desconto);
@@ -300,7 +319,7 @@ function cartao(a){
 }
 
 function filtroProcuras(){
-  const nomes = [...new Set(Object.values(E.dados.anuncios || {}).map(a => a.procura))];
+  const nomes = [...new Set(visiveis().map(([, a]) => a.procura))];
   if (nomes.length < 2) return "";
   return `<div class="filtro"><label class="sr" for="filtro">Procura</label><select id="filtro">
     <option value="todas">Todas as procuras</option>
@@ -315,7 +334,9 @@ function vistaLista(cat){
   const vazio = cat === "boa"
     ? `<div class="vazio"><strong>Ainda sem boas compras</strong>O bot verifica de 15 em 15 minutos e avisa-te no Telegram quando aparecer uma.</div>`
     : `<div class="vazio"><strong>Nada para rever</strong>Aqui aparecem anúncios com problemas razoáveis e preço muito abaixo do normal.</div>`;
-  return `<p class="intro">${intro}</p>${filtroProcuras()}${itens.length ? itens.map(cartao).join("") : vazio}`;
+  const limpar = visiveis().length
+    ? `<div style="margin:0 0 12px"><button id="limpar-lista">Limpar a lista</button></div>` : "";
+  return `<p class="intro">${intro}</p>${filtroProcuras()}${limpar}${itens.length ? itens.map(cartao).join("") : vazio}`;
 }
 
 function vistaMercado(){
@@ -711,7 +732,7 @@ document.getElementById("vista").addEventListener("click", ev => {
 
 /* ---------- desenhar ---------- */
 function desenhar(){
-  const n = c => Object.values(E.dados.anuncios || {}).filter(a => a.categoria === c).length;
+  const n = c => visiveis().filter(([, a]) => a.categoria === c).length;
   document.getElementById("n-boa").textContent = n("boa");
   document.getElementById("n-rever").textContent = n("rever");
   document.getElementById("n-procuras").textContent = (E.config && E.config.procuras || []).filter(p => p.ativa !== false).length;

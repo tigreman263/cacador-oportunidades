@@ -140,6 +140,23 @@ class Fluxo(unittest.TestCase):
         # Amostras antigas sem zona guardada não contam.
         self.assertEqual(A.amostras_da_procura({"x": {"preco": 100}}, "abc", None, 0), {})
 
+    def test_limpar_lista(self):
+        mercado = [anuncio(i, f"Suzuki 250 quad {i}", 3000 + i * 10) for i in range(8)]
+        boa, velha = anuncio("boa", "Suzuki 250 baratinha", 2400), anuncio("velha", "Suzuki 250 vendida", 2300)
+        dados, estado, boas, _ = self.correr(mercado + [boa, velha])
+        self.assertEqual(set(dados["anuncios"]), {"t-boa", "t-velha"})
+
+        # Carregou em "Limpar a lista". Na verificação seguinte só a "boa" volta (a "velha" já não aparece).
+        self.config["limpar_descobertas"] = 1_800_000_100
+        dados, estado, boas, _ = self.correr(mercado + [boa], dados, estado, 1_800_000_900)
+        self.assertEqual(set(dados["anuncios"]), {"t-boa"})
+        self.assertEqual(dados["anuncios"]["t-boa"]["primeiro"], 1_800_000_900)
+        self.assertEqual(boas, [])  # não repete o alerta no Telegram
+
+        # O mesmo pedido não volta a limpar.
+        dados, *_ = self.correr(mercado + [boa, velha], dados, estado, 1_800_001_800)
+        self.assertEqual(set(dados["anuncios"]), {"t-boa", "t-velha"})
+
     def test_poucos_anuncios_nao_limpa(self):
         conj = {"todos": {"a": 100, "b": 110, "c": 120, "d": 5000}}
         limpo, fora = A.limpar_fora_do_normal(conj, 3)
