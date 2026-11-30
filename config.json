@@ -57,6 +57,50 @@
       ],
       "categoria": "veiculos/carros-usados",
       "categoria_autouncle": ""
+    },
+    {
+      "id": "pmx32wa33tffw",
+      "tipo": "outro",
+      "ativa": true,
+      "desconto_minimo": null,
+      "fontes": [
+        "custojusto",
+        "drive"
+      ],
+      "familias_drive": [
+        "acessorios",
+        "administrativo_e_secretariado",
+        "call_center_helpdesk_e_telemarketing",
+        "computadores_informatica",
+        "domesticos",
+        "electronica",
+        "formacao_ensino_e_educacao",
+        "outros",
+        "outros_artigos",
+        "tecnicos"
+      ],
+      "pesquisa": "Pc Thinkcentre",
+      "incluir": [],
+      "alternativas": [
+        "M920q",
+        "M720q"
+      ],
+      "excluir": [
+        "Peças"
+      ],
+      "zona": {
+        "modo": "pais"
+      },
+      "preco_max": null,
+      "grupos": [
+        "M720q",
+        "M920q"
+      ],
+      "comparar_por": "preco",
+      "nome": "Lenovo ThinkCentre",
+      "problemas_extra": [],
+      "graves_extra": [],
+      "categoria": ""
     }
   ]
 }
