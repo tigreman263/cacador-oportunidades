@@ -13,7 +13,7 @@
     {
       "id": "pmx2caqy14a0i",
       "tipo": "carro",
-      "ativa": true,
+      "ativa": false,
       "desconto_minimo": null,
       "fontes": [
         "custojusto",
