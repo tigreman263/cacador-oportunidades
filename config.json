@@ -61,7 +61,7 @@
     {
       "id": "pmx32wa33tffw",
       "tipo": "outro",
-      "ativa": false,
+      "ativa": true,
       "desconto_minimo": null,
       "fontes": [
         "custojusto",
