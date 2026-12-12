@@ -290,3 +290,17 @@ class Drive(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDriveOrigem(unittest.TestCase):
+    def test_origem_dá_o_nome_da_fonte(self):
+        from bot.fontes import drive
+        base = {"titulo": "Lenovo M920q", "preco_num": "120,00", "especialidade": "Computadores"}
+        sv = drive.converter({**base, "origem": "Standvirtual", "link": "https://www.standvirtual.com/carros/anuncio/x-ID8Q1wmc.html"})
+        mp = drive.converter({**base, "origem": "Marketplace", "link": "https://www.facebook.com/marketplace/item/954178567388568"})
+        olx = drive.converter({**base, "origem": "OLX", "link": "https://www.olx.pt/d/anuncio/x-IDJHZFn.html"})
+        self.assertEqual(sv["fonte"], "Standvirtual (Drive)")
+        self.assertEqual(mp["fonte"], "Marketplace (Drive)")
+        self.assertEqual(olx["fonte"], "OLX (Drive)")
+        self.assertEqual(olx["id"], "drive-IDJHZFn")
+        self.assertTrue(mp["id"].startswith("drive-marketplace-"))

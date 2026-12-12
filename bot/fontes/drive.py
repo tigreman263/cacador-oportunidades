@@ -95,6 +95,8 @@ def converter(l: dict) -> dict:
     link = (l.get("link") or "").strip()
     m = re.search(r"-(ID\w+)\.html", link)
     ident = m.group(1) if m else hashlib.sha1((link or l.get("titulo") or "").encode()).hexdigest()[:12]
+    # o mesmo id pode existir em sites diferentes (Marketplace não tem "-ID...html"): a origem entra no id
+    origem = (l.get("origem") or "OLX").strip().lower()
     marca = l.get("marca") or (l.get("subcategoria") if l.get("modelo") or l.get("ano") else "")
     titulo = _sem_parte((l.get("titulo") or "").strip(), marca, l.get("modelo"), l.get("tipologia"))
     detalhes = [l.get("detalhes"), l.get("estado"), l.get("combustivel"),
@@ -102,8 +104,8 @@ def converter(l: dict) -> dict:
                 "negociavel" if (l.get("negociavel") or "").strip().lower() == "sim" else ""]
     preco = numero(l.get("preco_num")) if l.get("preco_num") else numero(l.get("preco"))
     return {
-        "id": f"drive-{ident}",
-        "fonte": "OLX (Drive)",
+        "id": f"drive-{ident}" if origem == "olx" else f"drive-{origem}-{ident}",
+        "fonte": f"{(l.get('origem') or 'OLX').strip() or 'OLX'} (Drive)",   # OLX, Standvirtual ou Marketplace
         "titulo": titulo,
         "descricao": " | ".join(x for x in detalhes if x),
         "preco": preco,
