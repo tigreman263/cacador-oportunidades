@@ -389,7 +389,7 @@ function campo(r, valor, caminho, rotuloProposta){
   } else if (r.tipo === "texto"){
     entrada = `<input type="text" id="${id}" data-caminho="${caminho}" value="${esc(valor ?? "")}">`;
   } else if (r.tipo === "fontes"){
-    entrada = r.opcoes.map(o => `<label class="interruptor"><input type="checkbox" data-caminho="${caminho}" data-opcao="${o}" ${(valor||[]).includes(o) ? "checked" : ""}> ${({custojusto: "CustoJusto", autouncle: "AutoUncle (só carros)", drive: "Base do Drive (OLX)"})[o] || esc(o)}</label>`).join("");
+    entrada = r.opcoes.map(o => `<label class="interruptor"><input type="checkbox" data-caminho="${caminho}" data-opcao="${o}" ${(valor||[]).includes(o) ? "checked" : ""}> ${({custojusto: "CustoJusto", autouncle: "AutoUncle (só carros)", drive: "Base do Drive (OLX, Standvirtual e Marketplace)"})[o] || esc(o)}</label>`).join("");
   } else if (r.tipo === "familias"){
     const marcadas = r.opcoes.filter(o => (valor||[]).includes(o.valor)).map(o => o.rotulo);
     entrada = `<details class="familias"><summary>${marcadas.length ? esc(marcadas.join(", ")) : "Nenhuma família escolhida"} <small>(tocar para escolher)</small></summary>
