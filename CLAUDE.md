@@ -62,8 +62,11 @@ Segredos: `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`, `GOOGLE_DRIVE_CHAVE` (JSON da co
   segredo `GOOGLE_DRIVE_CHAVE`. A procura Moto4 lê `motociclos_scooters` e `outros_veiculos`.
   Há um anúncio de EXEMPLO (`exemplo-drive` em `docs/dados.json`, campo `exemplo: true`) que sai sozinho
   ao fim de 30 dias; `python -m bot --teste-alerta` (ou `teste_alerta` no workflow) envia-o ao Telegram.
-- Pendente: duas execuções ao mesmo tempo podem chocar ao gravar `dados.json`/`estado.json`
-  (aconteceu uma vez; o utilizador ainda não pediu correção).
+- Resolvido (2026-12-16): a execução das 01:30 falhou no passo "Guardar resultados" com conflito de
+  `git pull --rebase` em `docs/dados.json`/`estado/estado.json` (algo externo, provavelmente a página,
+  gravou esses ficheiros durante a execução; o workflow já tem `concurrency`, por isso não foram duas
+  execuções do bot). As 3 tentativas falhavam porque o rebase ficava a meio. Agora o workflow faz
+  `git rebase --abort` e repete com `-X theirs` (prioridade aos dados do bot).
 
 - O bot antigo (pacote `cacador/`) ficou guardado no ramo `bot-antigo`. Nunca
   chegou a recolher anúncios: o OLX dava 403 e o leitor do CustoJusto falhava.
