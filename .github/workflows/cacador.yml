@@ -70,5 +70,14 @@ jobs:
           if git diff --cached --quiet; then echo "Sem alterações"; exit 0; fi
           git commit -m "Verificação automática" -q
           # A página pode ter gravado o config.json entretanto: junta antes de enviar.
-          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          # Se houver conflito nos ficheiros gerados (dados.json / estado.json), aborta o rebase
+          # falhado e repete dando prioridade aos dados deste bot, que são os mais recentes.
+          for i in 1 2 3; do
+            if ! git pull --rebase -q; then
+              git rebase --abort 2>/dev/null || true
+              git pull --rebase -X theirs -q || { git rebase --abort 2>/dev/null || true; sleep 5; continue; }
+            fi
+            git push -q && exit 0
+            sleep 5
+          done
           exit 1
