@@ -112,17 +112,20 @@
         "custojusto",
         "drive"
       ],
-      "familias_drive": [],
+      "familias_drive": [
+        "jardim_e_bricolage"
+      ],
       "pesquisa": "Triturador",
       "incluir": [],
       "alternativas": [
-        "Bio triturador"
+        "Bio triturador",
+        "Triturador"
       ],
       "excluir": [],
       "zona": {
         "modo": "pais"
       },
-      "preco_max": null,
+      "preco_max": 1000,
       "grupos": [],
       "comparar_por": "preco",
       "nome": "Bio triturador",
