@@ -102,6 +102,33 @@
       "problemas_extra": [],
       "graves_extra": [],
       "categoria": ""
+    },
+    {
+      "id": "pmxs2z772hr3q",
+      "tipo": "outro",
+      "ativa": true,
+      "desconto_minimo": null,
+      "fontes": [
+        "custojusto",
+        "drive"
+      ],
+      "familias_drive": [],
+      "pesquisa": "Triturador",
+      "incluir": [],
+      "alternativas": [
+        "Bio triturador"
+      ],
+      "excluir": [],
+      "zona": {
+        "modo": "pais"
+      },
+      "preco_max": null,
+      "grupos": [],
+      "comparar_por": "preco",
+      "nome": "Bio triturador",
+      "problemas_extra": [],
+      "graves_extra": [],
+      "categoria": ""
     }
   ]
 }
