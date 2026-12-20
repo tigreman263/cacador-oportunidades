@@ -115,13 +115,15 @@
       "familias_drive": [
         "jardim_e_bricolage"
       ],
-      "pesquisa": "Triturador",
+      "pesquisa": "Bio Triturador combustível",
       "incluir": [],
       "alternativas": [
         "Bio triturador",
         "Triturador"
       ],
-      "excluir": [],
+      "excluir": [
+        "Elétrico"
+      ],
       "zona": {
         "modo": "pais"
       },
